@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>elma_jewelry</title>
+    <style>
+        /* Тут мы красим и ставим всё на места */
+        
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            margin: 0;
+            padding: 0;
+            background-color: rgb(185, 216, 244);
+        }
+
+        /* Это наша полоска сверху */
+        .header {
+            background-color:#601717;
+            padding: 15px;
+            color: #84bcf5;
+             position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        /* Это сами три полосочки. 
+           Мы делаем их линиями и складываем друг под другом */
+        .burger {
+            cursor: pointer; /* Чтобы мышка становилась пальчиком */
+            display: inline-block;
+        }
+        .bar {
+            width: 25px;
+            height: 5px;
+            background-color: #84bcf5;
+            margin: 4px 0; /* Расстояние между полосками */
+            transition: 0.3s; /* Плавное движение */
+        }
+
+        /* Это наше секретное меню (оно пока спрятано) */
+        .sidebar {
+            position: fixed; /* Приклеиваем к левому краю */
+            top: 50px; /* Чуть ниже шапки */
+            left: -250px; /* Уезжает влево, за экран */
+            width: 200px;
+            height: calc(100vh - 60px);
+            background-color:#84bcf5;
+            padding: 20px;
+            transition: left 0.3s ease; /* Плавно выезжает */
+           
+        }
+
+        /* Класс, который мы добавим через JS, чтобы меню вылезло */
+        .sidebar.open {
+            left: 0;
+        }
+
+        /* Превращаем полоски в крестик, когда меню открыто */
+        .change .bar1 {transform: rotate(-45deg) translate(-5px, 6px);}
+        .change .bar2 {opacity: 0;}
+        .change .bar3 {transform: rotate(45deg) translate(-5px, -6px);}
+         a {
+      color: rgb(12, 0, 0); /* цвет обычной ссылки */
+      text-decoration: none;
+    }
+    </style>
+</head>
+<body>
+
+    <!-- Верхняя полоска -->
+    <div class="header">
+    
+        <!-- Кнопка-бургер -->
+        <div class="burger" onclick="toggleMenu()">
+            <div class="bar bar1"></div>
+            <div class="bar bar2"></div>
+            <div class="bar bar3"></div>
+        </div>
+         &emsp; <span style="font-size: 35px;">ELMA_JEWELRY</span> 
+           &emsp;<img src="c:\Users\Asus\Desktop\для сайта Маше\image.png" width="40px" height="40px">
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; <span style="font-size: 35px;">Ставрополь</span> 
+           
+    </div>
+    <!-- Сама мини-вкладка (меню) -->
+    <div class="sidebar" id="mySidebar">
+        <h4>Меню:</h4>
+    
+        <p ><a href="c:\Users\Asus\Desktop\Новая папка\Brand.html" >О нашем бренде </a></p>
+        <p>- </p>
+         <p ><a href="c:\Users\Asus\Desktop\Новая папка\katalog.html" >Каталог </a></p>
+         <p>- </p>
+        <p ><a href="c:\Users\Asus\Desktop\Новая папка\delivery.html" > Доставка</a></p>
+        <p>- </p>
+        <p ><a href="c:\Users\Asus\Desktop\Новая папка\contacts.html" > Контакты </a></p>
+        <p>- </p>
+         <p ><a href="c:\Users\Asus\Desktop\Новая папка\reviews.html" > Отзывы</a></p>
+         <p>- </p>
+        <p ><a href="c:\Users\Asus\Desktop\Новая папка\frequent questions.html" >Частые вопросы </a></p>
+
+
+        
+    </div>
+
+    <!-- Волшебство (код, который заставляет всё работать) -->
+    <script>
+        function toggleMenu() {
+            var sidebar = document.getElementById("mySidebar");
+            // Добавляем или убираем слово "open", которое двигает меню
+            sidebar.classList.toggle("open");
+            
+            // Меняем полоски на крестик и обратно
+            var burger = document.querySelector(".burger");
+            burger.classList.toggle("change");
+        }
+    </script>
+
+       <h1>Главная</h1>
+
+</body>
+</html>
