@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <base href="/mycait/">
+    <meta charset="UTF-8">
+    <title>elma_jewelry</title>
+    <style>
+        /* Тут мы красим и ставим всё на места */
+        
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            margin: 0;
+            padding: 0;
+            background-color: rgb(185, 216, 244);
+            color: #601717;
+        }
+
+        /* Это наша полоска сверху */
+        .header {
+            background-color:#601717;
+            padding: 15px;
+            color: rgb(185, 216, 244);
+             position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        /* Это сами три полосочки. 
+           Мы делаем их линиями и складываем друг под другом */
+        .burger {
+            cursor: pointer; /* Чтобы мышка становилась пальчиком */
+            display: inline-block;
+        }
+        .bar {
+            width: 25px;
+            height: 5px;
+            background-color: rgb(185, 216, 244);
+            margin: 4px 0; /* Расстояние между полосками */
+            transition: 0.3s; /* Плавное движение */
+        }
+
+        /* Это наше секретное меню (оно пока спрятано) */
+        .sidebar {
+            position: fixed; /* Приклеиваем к левому краю */
+            top: 50px; /* Чуть ниже шапки */
+            left: -250px; /* Уезжает влево, за экран */
+            width: 200px;
+            height: calc(100vh - 60px);
+            background-color:rgb(185, 216, 244);
+            padding: 20px;
+            transition: left 0.3s ease; /* Плавно выезжает */
+           
+        }
+
+        /* Класс, который мы добавим через JS, чтобы меню вылезло */
+        .sidebar.open {
+            left: 0;
+        }
+
+        /* Превращаем полоски в крестик, когда меню открыто */
+        .change .bar1 {transform: rotate(-45deg) translate(-5px, 6px);}
+        .change .bar2 {opacity: 0;}
+        .change .bar3 {transform: rotate(45deg) translate(-5px, -6px);}
+         a {
+      color: rgb(12, 0, 0); /* цвет обычной ссылки */
+      text-decoration: none;
+    }
+    .tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* две картинки в ряд */
+  gap: 10px;
+  padding: 10px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.tile {
+  position: relative; /* точка отсчёта для надписи */
+  border-radius: 14px;
+  overflow: hidden;   /* скругляем и углы картинки */
+}
+
+.tile img {
+  width: 100%;
+  aspect-ratio: 1 / 1.3; /* вытянутые вертикальные плитки, как в примере */
+  object-fit: cover;     /* фото заполняет плитку целиком */
+  display: block;
+}
+
+.tile-label {
+  position: absolute;      /* надпись поверх картинки */
+  bottom: 40px;            /* отступ от низа плитки */
+  left: 50%;
+  transform: translateX(-50%); /* центрируем по горизонтали */
+  background: #601717;   
+  color: rgb(185, 216, 244);
+  font-weight: bold;
+  font-size: 20px;
+  padding: 14px 30px;
+  border-radius: 30px;     /* овальная форма */
+  white-space: nowrap;     /* надпись в одну строку */
+}
+    </style>
+</head>
+<body>
+
+    <!-- Верхняя полоска -->
+    <div class="header">
+    
+        <!-- Кнопка-бургер -->
+        <div class="burger" onclick="toggleMenu()">
+            <div class="bar bar1"></div>
+            <div class="bar bar2"></div>
+            <div class="bar bar3"></div>
+        </div>
+         &emsp; <span style="font-size: 35px;">ELMA_JEWELRY</span> 
+           &emsp;<img src="image.png" width="40px" height="40px">
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; <span style="font-size: 35px;">Ставрополь</span> 
+           
+    </div>
+    <!-- Сама мини-вкладка (меню) -->
+    <div class="sidebar" id="mySidebar">
+        <h4>Меню:</h4>
+    
+        <p ><a href="Brand.html" >О нашем бренде </a></p>
+        <p>- </p>
+         <p ><a href="katalog.html" >Каталог </a></p>
+         <p>- </p>
+        <p ><a href="delivery.html" > Доставка</a></p>
+        <p>- </p>
+        <p ><a href="contacts.html" > Контакты </a></p>
+        <p>- </p>
+         <p ><a href="reviews.html" > Отзывы</a></p>
+         <p>- </p>
+        <p ><a href="frequent questions.html" >Частые вопросы </a></p>
+
+
+        
+    </div>
+
+    <!-- Волшебство (код, который заставляет всё работать) -->
+    <script>
+        function toggleMenu() {
+            var sidebar = document.getElementById("mySidebar");
+            // Добавляем или убираем слово "open", которое двигает меню
+            sidebar.classList.toggle("open");
+            
+            // Меняем полоски на крестик и обратно
+            var burger = document.querySelector(".burger");
+            burger.classList.toggle("change");
+        }
+    </script>
+
+
+        <p style="font-size: 35px; text-indent: 110px; "><b> Наш бренд </b></p>
+       <p style="font-size: 28px; text-indent: 20px; margin-left: 20px; margin-right: 20px;" > Добро пожаловать в мир <i>Elma_jewelry</i> - уникального бренда
+         украшений ручной работы, который восплощает в себе гармонию красоты и индивидуальности. </p>
+        <p style="font-size: 28px;text-indent: 20px;  margin-left: 20px; margin-right: 20px;" ><i> Elma_jewelry</i> - это изысканные изделия,
+             изготовленные из качественных материалов. </p>
+         <p style="font-size: 28px;text-indent: 20px;  margin-left: 20px; margin-right: 20px;" ><i> Каждое украшение</i> - это не просто аксессуар, а настоящая история,
+             наполненная эмоциями и вдохновениями. Мы стремимся сделать каждое ваше мгновение особенным, поэтому каждое изделие разрабатывается с любовью и 
+             вниманием к деталям, и самое главное мы не останавливаемся на чем то одном, а постоянно пробуем что то новое.</p>
+     <p style="font-size: 28px;text-indent: 20px;  margin-left: 20px; margin-right: 20px;" ><i> Elma_jewelry</i> - это не просто украшения, это ваша возможность выразить себя и подчеркнуть свою индвидуальность, как на повседневной основе,
+        так и в особенные для вас дни.</p>
+
+        <p style="font-size: 35px; text-indent: 110px; "><b> У нас есть: </b></p>
+        <div class="tiles">
+            <div class="tile">
+                <a href="c:\Users\Asus\Desktop\Новая папка\katalog.html">
+                <img src="c:\Users\Asus\Desktop\Новая папка\2\2.1.jpg" alt="Серьги">
+                <span class="tile-label">СЕРЬГИ</span>
+                </a>
+            </div>
+            <div class="tile">
+                <a href="c:\Users\Asus\Desktop\Новая папка\katalog.html">
+                <img src="c:\Users\Asus\Desktop\Новая папка\10\10.1.jpg" alt="Кольца">
+                <span class="tile-label">КОЛЬЦА</span>
+                </a>
+            </div>
+            <div class="tile">
+                <a href="c:\Users\Asus\Desktop\Новая папка\katalog.html">
+                <img src="c:\Users\Asus\Desktop\Новая папка\5\5.1.jpg" alt="Колье">
+                <span class="tile-label">КОЛЬЕ</span>
+                </a>
+            </div>
+            <div class="tile">
+                <a href="c:\Users\Asus\Desktop\Новая папка\katalog.html">
+                <img src="c:\Users\Asus\Desktop\Новая папка\12\12.1.jpg" alt="Браслеты">
+                <span class="tile-label">БРАСЛЕТЫ</span>
+                </a>
+            </div>
+        </div>
+
+        <p style="font-size: 35px; margin-left: 70px; "><b> ДОСТАВКА </b></p>
+
+      <p style="font-size: 28px; text-indent: 20px; margin-left: 20px; margin-right: 20px;" ><b>1.</b> Мы находимся в г. Ставрополь и предлагаем удобные варианты доставки
+         для наших клиентов:</p>
+     <ul><p style="font-size: 28px; text-indent: 20px; margin-left: 20px; margin-right: 20px;" ><b>~</b> Вы можете выбрать<i> самовывоз</i>,
+        мы с радостью вручим ваше украшение лично.</p>
+    <p style="font-size: 28px; text-indent: 20px; margin-left: 20px; margin-right: 20px;" ><b> ~ </b> Также мы предлагаем <i>доставку по тарифу Яндекс Такси</i>, 
+         что обеспечит быструю и комфортную доставку прямо до вашей двери</p></ul>
+      <p style="font-size: 28px; text-indent: 20px; margin-left: 20px; margin-right: 20px;" ><b> 2.</b> Для тех,<i> кто находится в других городах</i>, мы организируем доставку
+         через <i>Почту России и СДЭК</i>. Мы гарантируем надежную упаковку и оперативную отправку, чтобы ваши украшения прибыли в идеальном состоянии. 
+         Ознакомьтесь с условиями доставки на нашем сайте или свяжитесь с нами для получения дополнительной информации.</p>
+        
+           <p style="font-size: 35px; text-indent: 110px; "><b>Контакты</b></p>
+       <p style="font-size: 28px;text-indent: 20px;  margin-left: 20px; margin-right: 20px;" > Мы всегда рады вашим вопросам и предложениям!<i> Свяжитесь с нами</i>:</p>
+        <p style="font-size: 28px;text-indent: 20px;  margin-left: 20px; margin-right: 20px;" > <b> ~ </b> Telegram: @MariaG539</p>
+        <p style="font-size: 28px;text-indent: 20px;  margin-left: 20px; margin-right: 20px;" ><b>~</b> Телефон: +7 (918) 778 86 39</p>              
+      <p style="font-size: 28px;text-indent: 20px;  margin-left: 20px; margin-right: 20px;" >Слеите за нашими новинками и акциями в социальных сетях <i>Instagram, Telegram, VK по нику elma_jewelry_stav</i>.</p>
+        <p style="font-size: 28px;text-indent: 20px;  margin-left: 20px; margin-right: 20px;" >Не стесняйтесь обращаться к нам - мы всегда готовы помочь вам выбрать идеальное украшение, либо же <i>сделать что-то индивидуальное на заказ</i>!</p>
+
+
+</body>
+</html>

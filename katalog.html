@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base href="/mycait/">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог</title>
+    <style>
+        /* Тут мы красим и ставим всё на места */
+        
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            margin: 0;
+            padding: 0;
+            background-color: rgb(185, 216, 244);
+            color: #601717;
+            
+        }
+
+        /* Это наша полоска сверху */
+        .header {
+            background-color: #601717;
+            padding: 15px;
+            color:rgb(185, 216, 244);
+             position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        /* Это сами три полосочки. 
+           Мы делаем их линиями и складываем друг под другом */
+        .burger {
+            cursor: pointer; /* Чтобы мышка становилась пальчиком */
+            display: inline-block;
+        }
+        .bar {
+            width: 25px;
+            height: 5px;
+            background-color:rgb(185, 216, 244);
+            margin: 4px 0; /* Расстояние между полосками */
+            transition: 0.3s; /* Плавное движение */
+        }
+
+        /* Это наше секретное меню (оно пока спрятано) */
+        .sidebar {
+            position: fixed; /* Приклеиваем к левому краю */
+            top: 50px; /* Чуть ниже шапки */
+            left: -250px; /* Уезжает влево, за экран */
+            width: 200px;
+            height: calc(100vh - 60px);
+            background-color:   rgb(185, 216, 244);
+            padding: 20px;
+            transition: left 0.3s ease; /* Плавно выезжает */
+            border: 2px solid #601717;
+           
+        }
+
+        /* Класс, который мы добавим через JS, чтобы меню вылезло */
+        .sidebar.open {
+            left: 0;
+        }
+
+        /* Превращаем полоски в крестик, когда меню открыто */
+        .change .bar1 {transform: rotate(-45deg) translate(-5px, 6px);}
+        .change .bar2 {opacity: 0;}
+        .change .bar3 {transform: rotate(45deg) translate(-5px, -6px);}
+         a {
+      color: rgb(12, 0, 0); /* цвет обычной ссылки */
+      text-decoration: none;
+    }
+.catalog-grid {
+    display: grid;    
+    grid-template-columns: repeat(auto-fill, minmax(177px, 140px));
+    gap: 50px; /* Расстояние между карточками (отступы) */
+    padding: 15px; /* Отступ от краев экрана */
+    justify-content: center; /* Центрирует сетку, если она не на всю ширину */
+}
+/* Стили самой карточки (фиксируем её ширину и добавляем тень) */
+.product_card {
+    background-color:  rgb(185, 216, 244);
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1); /* Легкая тень для красоты */
+    overflow: hidden; /* Чтобы картинка не вылезала за скругления */
+    display: flex;
+    flex-direction: column;
+    border: 2px solid  rgb(185, 216, 244);
+    /* Ширина карточки здесь НЕ задается жестко, она берется из grid-template-columns выше */
+}
+
+/* Стили для картинки внутри карточки */
+.img {
+    width: 100%;       /* Картинка занимает всю ширину карточки */
+    height: 300px;     /* Фиксированная высота картинки (чтобы карточки были ровными) */
+    object-fit: contain; /* Картинка заполняет блок, не искажаясь */
+    display: block;    /* Убирает лишние отступы снизу у картинки */
+    margin: 0 auto;
+
+}
+.card-btn {
+    display: block;
+    text-align: center;
+    padding: 10px;
+    text-decoration: none;
+    color: #fff;
+    background-color: #333;
+    margin: 0 15px 15px;
+    border-radius: 4px;
+}
+        .title,
+        .price {
+            margin: 0;
+            color: #601717;
+            text-align: center;
+        }
+        .pod-word{
+            display: block;
+            width: fit-content;
+            margin: 0 auto;
+            color: #601717;
+            text-align: center;
+            cursor: pointer;
+        }
+        
+       .hidden {
+        display: none;
+       }
+      dialog {
+    width: min(92vw, 600px);      /* 92% экрана, но не больше 600px */
+    max-width: 92vw;
+    max-height: 85vh;             /* не выше 85% высоты экрана */
+    box-sizing: border-box;       /* padding не раздувает окно */
+    overflow-y: auto;             /* прокрутка вниз, если не влезает */
+    overflow-x: hidden;           /* вбок — нельзя */
+    border: none;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* все потомки окна не могут быть шире окна */
+dialog * {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* фото сжимаются под ширину окна */
+dialog img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* обычный перенос текста — на всякий случай */
+dialog p,
+dialog h3,
+dialog span {
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+    .filters {
+        display: flex;        /* кнопки в одну строку */
+        width: 100%;          /* растягиваем на весь экран */
+    }
+
+    .filter-b {
+        flex: 1;              /* каждая кнопка — равная доля всей ширины */
+        text-align: center;   /* текст по центру кнопки */
+        white-space: nowrap;  /* запрет переноса текста внутри кнопки */
+        padding: 10px 4px;    /* вертикальный отступ + небольшой запас по бокам */
+        box-sizing: border-box;
+    }
+        dialog#info1{
+            background-color: #b8cfe7;
+            color: #601717;
+            font-family: 'Times New Roman', Times, serif;
+        }
+         dialog#info2{
+            background-color: #b8cfe7;
+            color: #601717;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        dialog#info3{
+            background-color: #b8cfe7;
+            color: #601717;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        dialog#info4{
+            background-color: #b8cfe7;
+            color: #601717;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        dialog#info5{
+            background-color: #b8cfe7;
+            color: #601717;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        dialog#info6{
+            background-color: #b8cfe7;
+            color: #601717;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        dialog#info7{
+            background-color: #b8cfe7;
+            color: #601717;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        dialog#info8{
+            background-color: #b8cfe7;
+            color: #601717;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        dialog#info9{
+            background-color: #b8cfe7;
+            color: #601717;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        dialog#info10{
+            background-color: #b8cfe7;
+            color: #601717;
+            font-family: 'Times New Roman', Times, serif;
+        }
+         dialog#info11{
+            background-color: #b8cfe7;
+            color: #601717;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        .card input {
+            width: 180px;
+            max-width:95%;
+            margin: 20px auto;
+            box-sizing: border-box;
+            display: none;
+        }
+        
+        .slide {display: none; position: relative;}
+
+         #p11:checked ~ .photos .slide1,
+        #p12:checked ~ .photos .slide2,
+        #p13:checked ~ .photos .slide3, 
+        #p14:checked ~ .photos .slide4,
+        #p15:checked ~ .photos .slide5,
+        #p16:checked ~ .photos .slide6,
+        #p17:checked ~ .photos .slide7,
+        #p18:checked ~ .photos .slide8 { display: block;}
+
+         #p21:checked ~ .photos .slide12,
+        #p22:checked ~ .photos .slide22,
+        #p23:checked ~ .photos .slide32, 
+        #p24:checked ~ .photos .slide42,
+        #p25:checked ~ .photos .slide52 { display: block;}
+
+         #p31:checked ~ .photos .slide13,
+        #p32:checked ~ .photos .slide23,
+        #p33:checked ~ .photos .slide33, 
+        #p34:checked ~ .photos .slide43 { display: block;}
+
+          #p41:checked ~ .photos .slide14, 
+        #p42:checked ~ .photos .slide24,
+        #p43:checked ~ .photos .slide34,
+        #p44:checked ~ .photos .slide44,
+        #p45:checked ~ .photos .slide54,
+        #p46:checked ~ .photos .slide64 { display: block;}
+
+         #p51:checked ~ .photos .slide15,
+        #p52:checked ~ .photos .slide25,
+        #p53:checked ~ .photos .slide35,
+        #p54:checked ~ .photos .slide45,
+        #p55:checked ~ .photos .slide55 { display: block;}
+
+          #p81:checked ~ .photos .slide18, 
+        #p82:checked ~ .photos .slide28,
+        #p83:checked ~ .photos .slide38,
+        #p84:checked ~ .photos .slide48,
+        #p85:checked ~ .photos .slide58,
+        #p86:checked ~ .photos .slide68 { display: block;}
+
+         #p61:checked ~ .photos .slide16, 
+        #p62:checked ~ .photos .slide26,
+        #p63:checked ~ .photos .slide36,
+        #p64:checked ~ .photos .slide46,
+        #p65:checked ~ .photos .slide56,
+        #p66:checked ~ .photos .slide66 { display: block;}
+
+         #p71:checked ~ .photos .slide17, 
+        #p72:checked ~ .photos .slide27,
+        #p73:checked ~ .photos .slide37,
+        #p74:checked ~ .photos .slide47,
+        #p75:checked ~ .photos .slide57,
+        #p76:checked ~ .photos .slide67 { display: block;}
+
+         #p81:checked ~ .photos .slide18, 
+        #p82:checked ~ .photos .slide28,
+        #p83:checked ~ .photos .slide38,
+        #p84:checked ~ .photos .slide48,
+        #p85:checked ~ .photos .slide58,
+        #p86:checked ~ .photos .slide68 { display: block;}
+
+         #p91:checked ~ .photos .slide19, 
+        #p92:checked ~ .photos .slide29,
+        #p93:checked ~ .photos .slide39,
+        #p94:checked ~ .photos .slide49,
+        #p95:checked ~ .photos .slide59,
+        #p96:checked ~ .photos .slide69 { display: block;}
+         
+         #p101:checked ~ .photos .slide110, 
+        #p102:checked ~ .photos .slide210,
+        #p103:checked ~ .photos .slide310,
+        #p104:checked ~ .photos .slide410,
+        #p105:checked ~ .photos .slide510 { display: block;}
+
+         #p111:checked ~ .photos .slide111, 
+        #p112:checked ~ .photos .slide211,
+        #p113:checked ~ .photos .slide311,
+        #p114:checked ~ .photos .slide411,
+        #p115:checked ~ .photos .slide511,
+        #p116:checked ~ .photos .slide611 { display: block;}
+        
+        .photos {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+        .photos img {
+            width: 420px;
+            height: 500px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+        .counter {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(96, 23, 23, 0.7);
+            color: #601717;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+        .navleft, .navright{
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(red, green, blue, alpha);
+            border: 1px solid #601717;
+            cursor: pointer;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            user-select: none;
+        }       
+        .navleft{left: 10px;}
+        .navright{right: 10px;}
+        .navleft::after {content: "<";}
+        .navright::after {content: ">";}
+        .dots {display: flex; gap: 8px; justify-content: center; margin-top: 10px;}
+        .dots label{
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #601717;
+            cursor: pointer;
+        }
+
+
+         #p11:checked ~ .dots label[for="p11"]
+        #p12:checked ~ .dots label[for="p12"]
+        #p13:checked ~ .dots label[for="p13"]
+        #p14:checked ~ .dots label[for="p14"]
+        #p15:checked ~ .dots label[for="p15"]
+        #p16:checked ~ .dots label[for="p16"]
+        #p17:checked ~ .dots label[for="p17"]
+        #p18:checked ~ .dots label[for="p18"]
+
+         #p21:checked ~ .dots label[for="p21"]
+        #p22:checked ~ .dots label[for="p22"]
+        #p23:checked ~ .dots label[for="p23"]
+        #p24:checked ~ .dots label[for="p24"]
+        #p25:checked ~ .dots label[for="p25"]
+
+         #p31:checked ~ .dots label[for="p31"]
+        #p32:checked ~ .dots label[for="p32"]
+        #p33:checked ~ .dots label[for="p33"]
+        #p34:checked ~ .dots label[for="p34"]
+
+         #p41:checked ~ .dots label[for="p41"]
+        #p42:checked ~ .dots label[for="p42"]
+        #p43:checked ~ .dots label[for="p43"]
+        #p44:checked ~ .dots label[for="p44"]
+        #p45:checked ~ .dots label[for="p45"]
+        #p46:checked ~ .dots label[for="p46"]
+
+         #p51:checked ~ .dots label[for="p51"]
+        #p52:checked ~ .dots label[for="p52"]
+        #p53:checked ~ .dots label[for="p53"]
+        #p54:checked ~ .dots label[for="p54"]
+        #p55:checked ~ .dots label[for="p55"]
+
+         #p61:checked ~ .dots label[for="p61"]
+        #p62:checked ~ .dots label[for="p62"]
+        #p63:checked ~ .dots label[for="p63"]
+        #p64:checked ~ .dots label[for="p64"]
+        #p65:checked ~ .dots label[for="p65"]
+        #p66:checked ~ .dots label[for="p66"]
+
+         #p71:checked ~ .dots label[for="p71"]
+        #p72:checked ~ .dots label[for="p72"]
+        #p73:checked ~ .dots label[for="p73"]
+        #p74:checked ~ .dots label[for="p74"]
+        #p75:checked ~ .dots label[for="p75"]
+        #p76:checked ~ .dots label[for="p76"]
+
+         #p81:checked ~ .dots label[for="p81"]
+        #p82:checked ~ .dots label[for="p82"]
+        #p83:checked ~ .dots label[for="p83"]
+        #p84:checked ~ .dots label[for="p84"]
+        #p85:checked ~ .dots label[for="p85"]
+        #p86:checked ~ .dots label[for="p86"]
+
+         #p91:checked ~ .dots label[for="p91"]
+        #p92:checked ~ .dots label[for="p92"]
+        #p93:checked ~ .dots label[for="p93"]
+        #p94:checked ~ .dots label[for="p94"]
+        #p95:checked ~ .dots label[for="p95"]
+        #p96:checked ~ .dots label[for="p96"]
+
+         #p101:checked ~ .dots label[for="p101"]
+        #p102:checked ~ .dots label[for="p102"]
+        #p103:checked ~ .dots label[for="p103"]
+        #p104:checked ~ .dots label[for="p104"]
+        #p105:checked ~ .dots label[for="p105"]
+
+         #p111:checked ~ .dots label[for="p111"]
+        #p112:checked ~ .dots label[for="p112"]
+        #p113:checked ~ .dots label[for="p113"]
+        #p114:checked ~ .dots label[for="p114"]
+        #p115:checked ~ .dots label[for="p115"]
+        #p116:checked ~ .dots label[for="p116"]
+       
+    </style>
+</head>
+<body>
+    <div class="header">
+    
+        <!-- Кнопка-бургер -->
+        <div class="burger" onclick="toggleMenu()">
+            <div class="bar bar1"></div>
+            <div class="bar bar2"></div>
+            <div class="bar bar3"></div>
+        </div>
+         &emsp; <span style="font-size: 35px;">ELMA_JEWELRY</span> 
+           &emsp;<img src="image.png" width="40px" height="40px">
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+          &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; <span style="font-size: 35px;">Ставрополь</span> 
+           
+    </div>
+    <!-- Сама мини-вкладка (меню) -->
+    <div class="sidebar" id="mySidebar">
+        <h4>Меню:</h4>
+    
+       <p ><a href="index.html" > Главная </a></p>
+       <p>- </p>
+         <p ><a href="Brand.html" >О нашем бренде </a></p>
+         <p>- </p>
+        <p ><a href="delivery.html" > Доставка</a></p>
+        <p>- </p>
+        <p ><a href="contacts.html" > Контакты </a></p>
+        <p>- </p>
+         <p ><a href="reviews.html" > Отзывы</a></p>
+         <p>- </p>
+        <p ><a href="frequent questions.html" >Частые вопросы </a></p>
+
+        
+    </div>
+
+    <!-- Волшебство (код, который заставляет всё работать) -->
+    <script>
+        function toggleMenu() {
+            var sidebar = document.getElementById("mySidebar");
+            // Добавляем или убираем слово "open", которое двигает меню
+            sidebar.classList.toggle("open");
+            
+            // Меняем полоски на крестик и обратно
+            var burger = document.querySelector(".burger");
+            burger.classList.toggle("change");
+        }
+    </script>
+
+        <h2 style="margin-left: 20px;"> Наши Украшения  ✧ </h2>
+        <div class = "filters">
+            <button class="filter-b active" data-filter="all" style="background-color: #601717; color: #b8cfe7;
+             font-family: 'Times New Roman', Times, serif;"><b>Все товары</b></button>
+            <button class="filter-b" data-filter="kolye" style="background-color: #601717; color: #b8cfe7;
+             font-family: 'Times New Roman', Times, serif;"><b>Колье/Чокеры</b></button>
+            <button class="filter-b" data-filter="braslet" style="background-color: #601717; color: #b8cfe7; 
+            font-family: 'Times New Roman', Times, serif;"><b>Браслеты</b></button>
+            <button class="filter-b" data-filter="sergi" style="background-color: #601717; color: #b8cfe7;
+             font-family: 'Times New Roman', Times, serif;"><b>Серьги</b></button>
+            <button class="filter-b" data-filter="kolca" style="background-color: #601717; color: #b8cfe7;
+             font-family: 'Times New Roman', Times, serif;"><b>Кольца</b></button>
+        </div>
+        <p>
+            <div class="catalog-grid">
+                <div class="product_card" data-category="kolye" >
+                    <img src="c:\Users\Asus\Desktop\Новая папка\1\1.1.jpg" alt="Колье из хрусталя в сером цвете" class="img">
+                    <h3 class="title">Колье из хрусталя в сером цвете</h3>
+                    <p class="price">1700руб.</p>
+                    <p><span id="pod1" class="pod-word">Подробнее</span></p>
+                </div>
+                
+                <div class="product_card" data-category="sergi" >
+                    <img src="c:\Users\Asus\Desktop\Новая папка\2\2.1.jpg" alt="Серьги из натуральных камней" class="img" >
+                    <h3 class="title">Серьги из натуральных камней</h3>
+                    <p class="price">1750руб.</p>
+                    <p><span id="pod2" class="pod-word">Подробнее</span></p>
+                </div>
+               
+                <div class="product_card" data-category="sergi" >
+                    <img src="c:\Users\Asus\Desktop\Новая папка\3\3.1.jpg" alt="Серьги гвоздики с вставками из розового золота" class="img" >
+                    <h3 class="title">Серьги гвоздики с вставками из розового золота</h3>
+                    <p class="price">1500руб.</p>
+                    <p><span id="pod3" class="pod-word">Подробнее</span></p>
+                </div>
+               
+                <div class="product_card" data-category="sergi" >
+                    <img src="c:\Users\Asus\Desktop\Новая папка\4\4.1.jpg" alt="Серьги гвоздики" class="img" >
+                    <h3 class="title">Серьги гвоздики</h3>
+                    <p class="price">1500руб.</p>
+                    <p><span id="pod4" class="pod-word">Подробнее</span></p>
+                </div>
+                
+                <div class="product_card" data-category="kolye" >
+                    <img src="c:\Users\Asus\Desktop\Новая папка\5\5.1.jpg" alt="Колье из черного хрусталя" class="img" >
+                    <h3 class="title">колье из черного хрусталя</h3>
+                    <p class="price">1700руб.</p>
+                    <p><span id="pod5" class="pod-word">Подробнее</span></p>
+                </div>
+                
+                <div class="product_card" data-category="kolye" >
+                    <img src="c:\Users\Asus\Desktop\Новая папка\6\6.1.jpg" alt="Бордовое колье" class="img" >
+                    <h3 class="title">Бордовое колье</h3>
+                    <p class="price">1000руб.</p>
+                    <p><span id="pod6" class="pod-word">Подробнее</span></p>
+                </div>
+                
+                <div class="product_card" data-category="kolye" >
+                    <img src="c:\Users\Asus\Desktop\Новая папка\7\7.1.jpg" alt="Тройное колье с подвеской из сахарного стекла" class="img" >
+                    <h3 class="title">Тройное колье с подвеской из сахарного стекла</h3>
+                    <p class="price">2000руб.</p>
+                    <p><span id="pod7" class="pod-word">Подробнее</span></p>
+                </div>
+                
+                <div class="product_card" data-category="kolye" >
+                    <img src="c:\Users\Asus\Desktop\Новая папка\8\8.1.jpg" alt="Колье из гематита" class="img" >
+                    <h3 class="title">колье из гематита</h3>
+                    <p class="price">3000руб.</p>
+                    <p><span id="pod8" class="pod-word">Подробнее</span></p>
+                </div>
+                
+                <div class="product_card" data-category="kolye" >
+                    <img src="c:\Users\Asus\Desktop\Новая папка\9\9.1.jpg" alt="Хрустальное колье" class="img" >
+                    <h3 class="title">Хрустальное колье</h3>
+                    <p class="price">1200руб.</p>
+                    <p><span id="pod9" class="pod-word">Подробнее</span></p>
+                </div>
+                
+                <div class="product_card" data-category="kolca" >
+                    <img src="c:\Users\Asus\Desktop\Новая папка\10\10.1.jpg" alt="Кольцо на регулируемой основе" class="img" >
+                    <h3 class="title">Кольцо на регулируемой основе</h3>
+                    <p class="price">1500руб.</p>
+                    <p><span id="pod10" class="pod-word">Подробнее</span></p>
+                </div>
+
+                <div class="product_card" data-category="braslet" >
+                    <img src="11.1.jpg" alt="Браслет на руку аметист" class="img">
+                    <h3 class="title">Браслет на руку аметист</h3>
+                    <p class="price">1600руб.</p>
+                    <p><span id="pod11" class="pod-word">Подробнее</span></p>
+                </div>
+
+                <div class="product_card" data-category="braslet" >
+                    <img src="12.1.jpg" alt="Браслет из натуральных камней" class="img">
+                    <h3 class="title">Браслет из натуральных камней</h3>
+                    <p class="price">1500руб.</p>
+                    <p><span id="pod12" class="pod-word">Подробнее</span></p>
+                </div>
+
+                <div class="product_card" data-category="braslet" >
+                    <img src="13.1.jpg" alt="Браслет из аметиста и хрусталя" class="img">
+                    <h3 class="title">Браслет из аметиста из хрусталя</h3>
+                    <p class="price">1000руб.</p>
+                    <p><span id="pod13" class="pod-word">Подробнее</span></p>
+                </div>
+
+                <div class="product_card" data-category="kolye" >
+                    <img src="14.1.jpg" alt="Браслет из хрусталя" class="img">
+                    <h3 class="title">Браслет из хрусталя</h3>
+                    <p class="price">1000руб.</p>
+                    <p><span id="pod14" class="pod-word">Подробнее</span></p>
+                </div>
+
+                <div class="product_card" data-category="braslet" >
+                    <img src="15.1.jpg" alt="Браслет из гематита и розового кварца" class="img">
+                    <h3 class="title">Браслет из гематита и розового кварца</h3>
+                    <p class="price">1300руб.</p>
+                    <p><span id="pod15" class="pod-word">Подробнее</span></p>
+                </div>
+
+                <div class="product_card" data-category="braslet" >
+                    <img src="16.1.jpg" alt="Браслет из гематита стрелочка" class="img">
+                    <h3 class="title">Браслет из гематита стрелочка</h3>
+                    <p class="price">1500руб.</p>
+                    <p><span id="pod16" class="pod-word">Подробнее</span></p>
+                </div>
+
+                <div class="product_card" data-category="braslet" >
+                    <img src="17.1.jpg" alt="Браслетиз синей шпинели" class="img">
+                    <h3 class="title">Браслет из синей шпинели</h3>
+                    <p class="price">1700руб.</p>
+                    <p><span id="pod17" class="pod-word">Подробнее</span></p>
+                </div>
+
+                <div class="product_card" data-category="sergi" >
+                    <img src="18.1.jpg" alt="Серьги гвоздики с вставками из розового кварца" class="img">
+                    <h3 class="title">Серьги гвоздики с вставками из розового кварца</h3>
+                    <p class="price">1500руб.</p>
+                    <p><span id="pod18" class="pod-word">Подробнее</span></p>
+                </div>
+
+            </div>
+        </p>
+        <dialog id="info1" >
+            <div class="card">
+                <input type="radio" name="photos1" id="p11" checked>
+                <input type="radio" name="photos1" id="p12">
+                <input type="radio" name="photos1" id="p13">
+                <input type="radio" name="photos1" id="p14">
+                <input type="radio" name="photos1" id="p15">
+                <input type="radio" name="photos1" id="p16">
+                <input type="radio" name="photos1" id="p17">
+                <input type="radio" name="photos1" id="p18">
+                <div class="photos">
+                    <div class="slide slide1">
+                        <img src="c:\Users\Asus\Desktop\Новая папка\1\1.1.jpg"  alt="фото 1" >
+                        <span class="counter">1/7</span>
+                        <label class="navleft" for="p18"></label>
+                        <label class="navright" for="p12"></label>
+                    </div>
+                    <div class="slide slide2">
+                        <img src="c:\Users\Asus\Desktop\Новая папка\1\1.2.jpg"  alt="фото 2 ">
+                        <span class="counter">2/7</span>
+                        <label class="navleft" for="p11"></label>
+                        <label class="navright" for="p13"></label>
+                    </div>
+                    <div class="slide slide3">
+                        <img src="c:\Users\Asus\Desktop\Новая папка\1\1.3.jpg"  alt="Фото 3">
+                        <span class="counter">3/7</span>
+                        <label class="navleft" for="p12">></label>
+                        <label class="navright" for="p14"><</label>
+                    </div>
+                    <div class="slide slide4">
+                        <img src="c:\Users\Asus\Desktop\Новая папка\1\1.4.jpg"  alt="Фото 4">
+                        <span class="counter">4/7</span>
+                        <label class="navleft" for="p13"><</label>
+                        <label class="navright" for="p15">></label>
+                    </div>
+                    <div class="slide slide5">
+                        <img src="c:\Users\Asus\Desktop\Новая папка\1\1.5.jpg"  alt="Фото 5">
+                        <span class="counter">5/7</span>
+                        <label class="navleft" for="p14"><</label>
+                        <label class="navright" for="p16">></label>
+                    </div>
+                    <div class="slide slide6">
+                        <img src="c:\Users\Asus\Desktop\Новая папка\1\1.6.jpg"  alt="Фото 6">
+                        <span class="counter">6/7</span>
+                        <label class="navleft" for="p15"><</label>
+                        <label class="navright" for="p17">></label>
+                    </div>
+                    <div class="slide slide7">
+                        <img src="c:\Users\Asus\Desktop\Новая папка\1\1.7.jpg"  alt="Фото 7">
+                        <span class="counter">7/7</span>
+                        <label class="navleft" for="p16"><</label>
+                        <label class="navright" for="p18">></label>
+                    </div>
+                    <div class="slide slide8">
+                        <img src="c:\Users\Asus\Desktop\Новая папка\1\1.8.jpg"  alt="Фото 8">
+                        <span class="counter">8/8</span>
+                        <label class="navleft" for="p17"><</label>
+                        <label class="navright" for="p11">></label>
+                    </div>
+                <div class="dots">
+                    <label for="p11"></label>
+                    <label for="p12"></label>
+                    <label for="p13"></label>
+                    <label for="p14"></label>
+                    <label for="p15"></label>
+                    <label for="p16"></label>
+                    <label for="p17"></label>
+                    <label for="p18"></label>
+                </div>
+
+            </div>
+
+        
+            
+            <p>Трёхуровневое колье из серого хрусталя с вставками из гематита, подойдёт как для повседневных образов,
+                 так и для особых случаев (Выполнено на ювелирном тросике, благодаря чему держит форму и не порвётся).</p>
+
+            <p>Размер регулируется (само изделие 36см + удлинительная цепочка 5см).</p>
+
+            <p>Премиальная фурнитура из латуни с родиевым покрытием, обеспечивающим долговечность и износостойкость изделия.</p>
+
+            <p>Красиво упакуем и бережно доставим 🤍</p>
+                <button id="close1" style="background-color: #601717; color: #b8cfe7; font-family: 'Times New Roman', Times, serif;" >Закрыть</button>
+        </dialog>
+        
+        <dialog id="info2" >
+            <div class="card">
+                <input type="radio" name="photos2" id="p21" checked>
+                <input type="radio" name="photos2" id="p22">
+                <input type="radio" name="photos2" id="p23">
+                <input type="radio" name="photos2" id="p24">
+                <input type="radio" name="photos2" id="p25">
+                
+                <div class="photos">
+                    <div class="slide slide12">
+                        <img src="2.1.jpg"  alt="фото 1" >
+                        <span class="counter">1/5</span>
+                        <label class="navleft" for="p25"></label>
+                        <label class="navright" for="p22"></label>
+                    </div>
+                    <div class="slide slide22">
+                        <img src="2.2.jpg"  alt="фото 2 ">
+                        <span class="counter">2/5</span>
+                        <label class="navleft" for="p21"></label>
+                        <label class="navright" for="p23"></label>
+                    </div>
+                    <div class="slide slide32">
+                        <img src="2.3.jpg"  alt="Фото 3">
+                        <span class="counter">3/5</span>
+                        <label class="navleft" for="p22">></label>
+                        <label class="navright" for="p24"><</label>
+                    </div>
+                    <div class="slide slide42">
+                        <img src="2.4.jpg"  alt="Фото 4">
+                        <span class="counter">4/5</span>
+                        <label class="navleft" for="p23"><</label>
+                        <label class="navright" for="p25">></label>
+                    </div>
+                    <div class="slide slide52">
+                        <img src="2.5.jpg"  alt="Фото 5">
+                        <span class="counter">5/5</span>
+                        <label class="navleft" for="p24"><</label>
+                        <label class="navright" for="p21">></label>
+                    </div>
+                    
+                <div class="dots">
+                    <label for="p21"></label>
+                    <label for="p22"></label>
+                    <label for="p23"></label>
+                    <label for="p24"></label>
+                    <label for="p25"></label>
+                    
+                </div>
+
+            </div>
+
+        
+            
+            <p>Мерцающие серьги из натурального камня "терагерц", длиной 7,5см. Выполнены из премиальной фурнитуры из латуни
+                 с родиевым покрытием, обеспечивающим долговечность и износостойкость.</p>
+
+            <p>Красиво упакуем и бережно доставим 🤍 </p>
+                <button id="close2" style="background-color: #601717; color: #b8cfe7; font-family: 'Times New Roman', Times, serif;" >Закрыть</button>
+        </dialog>
+
+        <dialog id="info3" >
+            <div class="card">
+                <input type="radio" name="photos3" id="p31" checked>
+                <input type="radio" name="photos3" id="p32">
+                <input type="radio" name="photos3" id="p33">
+                <input type="radio" name="photos3" id="p34">
+                
+                <div class="photos">
+                    <div class="slide slide13">
+                        <img src="3.1.jpg"  alt="фото 1" >
+                        <span class="counter">1/5</span>
+                        <label class="navleft" for="p34"></label>
+                        <label class="navright" for="p32"></label>
+                    </div>
+                    <div class="slide slide23">
+                        <img src="3.2.jpg"  alt="фото 2 ">
+                        <span class="counter">2/5</span>
+                        <label class="navleft" for="p31"></label>
+                        <label class="navright" for="p33"></label>
+                    </div>
+                    <div class="slide slide33">
+                        <img src="3.3.jpg"  alt="Фото 3">
+                        <span class="counter">3/5</span>
+                        <label class="navleft" for="p32">></label>
+                        <label class="navright" for="p34"><</label>
+                    </div>
+                    <div class="slide slide43">
+                        <img src="3.4.jpg"  alt="Фото 4">
+                        <span class="counter">4/5</span>
+                        <label class="navleft" for="p33"><</label>
+                        <label class="navright" for="p31">></label>
+                    </div>
+
+                <div class="dots">
+                    <label for="p31"></label>
+                    <label for="p32"></label>
+                    <label for="p33"></label>
+                    <label for="p34"></label>
+                 </div>
+
+            </div>
+
+        
+            
+            <p>Серьги-гвоздики с вставками из розового кварца. Выполнены из премиальной фурнитуры из латуни с
+                 родиевым покрытием, обеспечивающим долговечность и износостойкость.</p>
+
+            <p>Красиво упакуем и бережно доставим 🤍 </p>
+                <button id="close3" style="background-color: #601717; color: #b8cfe7; font-family: 'Times New Roman', Times, serif;" >Закрыть</button>
+        </dialog>
+        <dialog id="info4" >
+            <div class="card">
+                <input type="radio" name="photos4" id="p41" checked>
+                <input type="radio" name="photos4" id="p42">
+                <input type="radio" name="photos4" id="p43">
+                <input type="radio" name="photos4" id="p44">
+                <input type="radio" name="photos4" id="p45">
+                <input type="radio" name="photos4" id="p46">
+              
+                <div class="photos">
+                    <div class="slide slide14">
+                        <img src="4.1.jpg"  alt="фото 1" >
+                        <span class="counter">1/6</span>
+                        <label class="navleft" for="p46"></label>
+                        <label class="navright" for="p42"></label>
+                    </div>
+                    <div class="slide slide24">
+                        <img src="4.2.jpg"  alt="фото 2 ">
+                        <span class="counter">2/6</span>
+                        <label class="navleft" for="p41"></label>
+                        <label class="navright" for="p43"></label>
+                    </div>
+                    <div class="slide slide34">
+                        <img src="4.3.jpg"  alt="Фото 3">
+                        <span class="counter">3/6</span>
+                        <label class="navleft" for="p42">></label>
+                        <label class="navright" for="p44"><</label>
+                    </div>
+                    <div class="slide slide44">
+                        <img src="4.4.jpg"  alt="Фото 4">
+                        <span class="counter">4/6</span>
+                        <label class="navleft" for="p43"><</label>
+                        <label class="navright" for="p45">></label>
+                    </div>
+                    <div class="slide slide54">
+                        <img src="4.5.jpg"  alt="Фото 5">
+                        <span class="counter">5/6</span>
+                        <label class="navleft" for="p44"><</label>
+                        <label class="navright" for="p46">></label>
+                    </div>
+                    <div class="slide slide64">
+                        <img src="4.6.jpg"  alt="Фото 6">
+                        <span class="counter">6/6</span>
+                        <label class="navleft" for="p45"><</label>
+                        <label class="navright" for="p41">></label>
+                    </div>
+                <div class="dots">
+                    <label for="p41"></label>
+                    <label for="p42"></label>
+                    <label for="p43"></label>
+                    <label for="p44"></label>
+                    <label for="p45"></label>
+                    <label for="p46"></label>
+                   
+                </div>
+
+            </div>
+
+            <p>Серьги-гвоздики, выполнены из премиальной фурнитуры из латуни с родиевым покрытием, 
+                обеспечивающим долговечность и износостойкость.</p>
+
+            <p>Красиво упакуем и бережно доставим 🤍</p>
+                <button id="close4" style="background-color: #601717; color: #b8cfe7; font-family: 'Times New Roman', Times, serif;" >Закрыть</button>
+        </dialog>
+       
+        <dialog id="info5" >
+            <div class="card">
+                <input type="radio" name="photos5" id="p51" checked>
+                <input type="radio" name="photos5" id="p52">
+                <input type="radio" name="photos5" id="p53">
+                <input type="radio" name="photos5" id="p54">
+                <input type="radio" name="photos5" id="p55">
+              
+                <div class="photos">
+                    <div class="slide slide15">
+                        <img src="5.1.jpg"  alt="фото 1" >
+                        <span class="counter">1/5</span>
+                        <label class="navleft" for="p55"></label>
+                        <label class="navright" for="p52"></label>
+                    </div>
+                    <div class="slide slide25">
+                        <img src="5.2.jpg"  alt="фото 2 ">
+                        <span class="counter">2/5</span>
+                        <label class="navleft" for="p51"></label>
+                        <label class="navright" for="p53"></label>
+                    </div>
+                    <div class="slide slide35">
+                        <img src="5.3.jpg"  alt="Фото 3">
+                        <span class="counter">3/5</span>
+                        <label class="navleft" for="p52">></label>
+                        <label class="navright" for="p54"><</label>
+                    </div>
+                    <div class="slide slide45">
+                        <img src="5.4.jpg"  alt="Фото 4">
+                        <span class="counter">4/5</span>
+                        <label class="navleft" for="p53"><</label>
+                        <label class="navright" for="p55">></label>
+                    </div>
+                    <div class="slide slide55">
+                        <img src="5.5.jpg"  alt="Фото 5">
+                        <span class="counter">5/5</span>
+                        <label class="navleft" for="p54"><</label>
+                        <label class="navright" for="p51">></label>
+                    </div>
+                    
+                <div class="dots">
+                    <label for="p51"></label>
+                    <label for="p52"></label>
+                    <label for="p53"></label>
+                    <label for="p54"></label>
+                    <label for="p55"></label>
+                </div>
+
+            </div>
+
+            <p>Тройное колье из чёрного хрусталя (Выполнено на ювелирном тросике, благодаря чему держит форму и не порвётся). </p>
+
+            <p>Размер регулируется (само изделие 37см + удлинительная цепочка 5см).</p>
+
+            <p>Премиальная фурнитура из латуни с покрытием позодотой 24К, обеспечивает долговечность изделий.</p>
+
+            <p>Красиво упакуем и бережно доставим 🤍</p>
+                <button id="close5" style="background-color: #601717; color: #b8cfe7; font-family: 'Times New Roman', Times, serif;" >Закрыть</button>
+        </dialog>
+       
+        <dialog id="info6" >
+            <div class="card">
+                <input type="radio" name="photos6" id="p61" checked>
+                <input type="radio" name="photos6" id="p62">
+                <input type="radio" name="photos6" id="p63">
+                <input type="radio" name="photos6" id="p64">
+                <input type="radio" name="photos6" id="p65">
+                <input type="radio" name="photos6" id="p66">
+              
+                <div class="photos">
+                    <div class="slide slide16">
+                        <img src="6.1.jpg"  alt="фото 1" >
+                        <span class="counter">1/6</span>
+                        <label class="navleft" for="p66"></label>
+                        <label class="navright" for="p62"></label>
+                    </div>
+                    <div class="slide slide26">
+                        <img src="6.2.jpg"  alt="фото 2 ">
+                        <span class="counter">2/6</span>
+                        <label class="navleft" for="p61"></label>
+                        <label class="navright" for="p63"></label>
+                    </div>
+                    <div class="slide slide36">
+                        <img src="6.3.jpg"  alt="Фото 3">
+                        <span class="counter">3/6</span>
+                        <label class="navleft" for="p62">></label>
+                        <label class="navright" for="p64"><</label>
+                    </div>
+                    <div class="slide slide46">
+                        <img src="6.4.jpg"  alt="Фото 4">
+                        <span class="counter">4/6</span>
+                        <label class="navleft" for="p63"><</label>
+                        <label class="navright" for="p65">></label>
+                    </div>
+                    <div class="slide slide56">
+                        <img src="6.5.jpg"  alt="Фото 5">
+                        <span class="counter">5/6</span>
+                        <label class="navleft" for="p64"><</label>
+                        <label class="navright" for="p66">></label>
+                    </div>
+                    <div class="slide slide66">
+                        <img src="6.6.jpg"  alt="Фото 6">
+                        <span class="counter">6/6</span>
+                        <label class="navleft" for="p65"><</label>
+                        <label class="navright" for="p61">></label>
+                    </div>
+                <div class="dots">
+                    <label for="p61"></label>
+                    <label for="p62"></label>
+                    <label for="p63"></label>
+                    <label for="p64"></label>
+                    <label for="p65"></label>
+                    <label for="p66"></label>
+                   
+                </div>
+
+            </div>
+
+            <p>Базовый чокер из хрусталя в красивом бордовом оттенке
+                 (Выполнен на ювелирном тросике, благодаря чему держит форму и не порвётся).</p>
+            <p>Размер регулируется (сам чокер 38см + удлинительная цепочка 5см).</p>
+            <p>Премиальная фурнитура из латуни с покрытием позодотой 24К, обеспечивает долговечность изделий.</p>
+            <p>Красиво упакуем и бережно доставим 🤍 </p>
+                <button id="close6" style="background-color: #601717; color: #b8cfe7; font-family: 'Times New Roman', Times, serif;" >Закрыть</button>
+        </dialog>
+       
+        <dialog id="info7" >
+            <div class="card">
+                <input type="radio" name="photos7" id="p71" checked>
+                <input type="radio" name="photos7" id="p72">
+                <input type="radio" name="photos7" id="p73">
+                <input type="radio" name="photos7" id="p74">
+                <input type="radio" name="photos7" id="p75">
+                <input type="radio" name="photos7" id="p76">
+              
+                <div class="photos">
+                    <div class="slide slide17">
+                        <img src="7.1.jpg"  alt="фото 1" >
+                        <span class="counter">1/6</span>
+                        <label class="navleft" for="p76"></label>
+                        <label class="navright" for="p72"></label>
+                    </div>
+                    <div class="slide slide27">
+                        <img src="7.2.jpg"  alt="фото 2 ">
+                        <span class="counter">2/6</span>
+                        <label class="navleft" for="p71"></label>
+                        <label class="navright" for="p73"></label>
+                    </div>
+                    <div class="slide slide37">
+                        <img src="7.3.jpg"  alt="Фото 3">
+                        <span class="counter">3/6</span>
+                        <label class="navleft" for="p72">></label>
+                        <label class="navright" for="p74"><</label>
+                    </div>
+                    <div class="slide slide47">
+                        <img src="7.4.jpg"  alt="Фото 4">
+                        <span class="counter">4/6</span>
+                        <label class="navleft" for="p43"><</label>
+                        <label class="navright" for="p45">></label>
+                    </div>
+                    <div class="slide slide54">
+                        <img src="7.5.jpg"  alt="Фото 5">
+                        <span class="counter">5/6</span>
+                        <label class="navleft" for="p74"><</label>
+                        <label class="navright" for="p76">></label>
+                    </div>
+                    <div class="slide slide67">
+                        <img src="7.6.jpg"  alt="Фото 6">
+                        <span class="counter">6/6</span>
+                        <label class="navleft" for="p75"><</label>
+                        <label class="navright" for="p71">></label>
+                    </div>
+                <div class="dots">
+                    <label for="p71"></label>
+                    <label for="p72"></label>
+                    <label for="p73"></label>
+                    <label for="p74"></label>
+                    <label for="p75"></label>
+                    <label for="p76"></label>
+                   
+                </div>
+
+            </div>
+
+            <p>Изящное тройное, переплетенное колье из синего переливающегося хрусталя
+                 (Выполнен на ювелирном тросике, благодаря чему держит форму и не порвётся). </p>
+            <p>Размер регулируется (само колье 36см + удлинительная цепочка 5см).</p>
+            <p>Премиальная фурнитура из латуни с родиевым покрытием, обеспечивающим долговечность и износостойкость.</p>
+            <p>Красиво упакуем и бережно доставим 🤍  </p>
+                <button id="close7" style="background-color: #601717; color: #b8cfe7; font-family: 'Times New Roman', Times, serif;" >Закрыть</button>
+        </dialog>
+        
+        <dialog id="info8" >
+            <div class="card">
+                <input type="radio" name="photos8" id="p81" checked>
+                <input type="radio" name="photos8" id="p82">
+                <input type="radio" name="photos8" id="p83">
+                <input type="radio" name="photos8" id="p84">
+                <input type="radio" name="photos8" id="p85">
+                <input type="radio" name="photos8" id="p86">
+              
+                <div class="photos">
+                    <div class="slide slide18">
+                        <img src="8.1.jpg"  alt="фото 1" >
+                        <span class="counter">1/6</span>
+                        <label class="navleft" for="p84"></label>
+                        <label class="navright" for="p82"></label>
+                    </div>
+                    <div class="slide slide28">
+                        <img src="8.2.jpg"  alt="фото 2 ">
+                        <span class="counter">2/6</span>
+                        <label class="navleft" for="p81"></label>
+                        <label class="navright" for="p83"></label>
+                    </div>
+                    <div class="slide slide38">
+                        <img src="8.3.jpg"  alt="Фото 3">
+                        <span class="counter">3/6</span>
+                        <label class="navleft" for="p82">></label>
+                        <label class="navright" for="p84"><</label>
+                    </div>
+                    <div class="slide slide48">
+                        <img src="8.4.jpg"  alt="Фото 4">
+                        <span class="counter">4/4</span>
+                        <label class="navleft" for="p83"><</label>
+                        <label class="navright" for="p81">></label>
+                    </div>
+                <div class="dots">
+                    <label for="p81"></label>
+                    <label for="p82"></label>
+                    <label for="p83"></label>
+                    <label for="p84"></label>
+                    <label for="p85"></label>
+                    <label for="p86"></label>
+                   
+                </div>
+
+            </div>
+
+            <p>Массивное колье из гематита разных форм, 
+                станет отличным дополнением к образу (размер не регулируется - 38,5см, застежка спереди на кольцо).</p>
+            <p>Премиальная фурнитура из латуни с родиевым покрытием, обеспечивающим долговечность и износостойкость.</p>
+            <p>Красиво упакуем и бережно доставим 🤍  </p>
+          
+                <button id="close8" style="background-color: #601717; color: #b8cfe7; font-family: 'Times New Roman', Times, serif;" >Закрыть</button>
+        </dialog>
+        
+        <dialog id="info9" >
+            <div class="card">
+                <input type="radio" name="photos9" id="p91" checked>
+                <input type="radio" name="photos9" id="p92">
+                <input type="radio" name="photos9" id="p93">
+                <input type="radio" name="photos9" id="p94">
+                <input type="radio" name="photos9" id="p95">
+                <input type="radio" name="photos9" id="p96">
+              
+                <div class="photos">
+                    <div class="slide slide19">
+                        <img src="9.1.jpg"  alt="фото 1" >
+                        <span class="counter">1/6</span>
+                        <label class="navleft" for="p96"></label>
+                        <label class="navright" for="p92"></label>
+                    </div>
+                    <div class="slide slide29">
+                        <img src="9.2.jpg"  alt="фото 2 ">
+                        <span class="counter">2/6</span>
+                        <label class="navleft" for="p91"></label>
+                        <label class="navright" for="p93"></label>
+                    </div>
+                    <div class="slide slide39">
+                        <img src="9.3.jpg"  alt="Фото 3">
+                        <span class="counter">3/6</span>
+                        <label class="navleft" for="p92">></label>
+                        <label class="navright" for="p94"><</label>
+                    </div>
+                    <div class="slide slide49">
+                        <img src="9.4.jpg"  alt="Фото 4">
+                        <span class="counter">4/6</span>
+                        <label class="navleft" for="p93"><</label>
+                        <label class="navright" for="p95">></label>
+                    </div>
+                    <div class="slide slide59">
+                        <img src="9.5.jpg"  alt="Фото 5">
+                        <span class="counter">5/6</span>
+                        <label class="navleft" for="p94"><</label>
+                        <label class="navright" for="p96">></label>
+                    </div>
+                    <div class="slide slide69">
+                        <img src="9.6.jpg"  alt="Фото 6">
+                        <span class="counter">6/6</span>
+                        <label class="navleft" for="p95"><</label>
+                        <label class="navright" for="p91">></label>
+                    </div>
+                <div class="dots">
+                    <label for="p91"></label>
+                    <label for="p92"></label>
+                    <label for="p93"></label>
+                    <label for="p94"></label>
+                    <label for="p95"></label>
+                    <label for="p96"></label>
+                   
+                </div>
+
+            </div>
+
+            <p>Хрустальный чокер с добавлением натурального камня "гематит". Размер регулируется 
+                (сам чокер 38см + удлинительная цепочка 5см).</p>
+            <p>Премиальная фурнитура из латуни с родиевым покрытием, обеспечивающим долговечность и износостойкость.</p>
+            <p>Красиво упакуем и бережно доставим🤍  </p>
+                <button id="close9" style="background-color: #601717; color: #b8cfe7; font-family: 'Times New Roman', Times, serif;" >Закрыть</button>
+        </dialog>
+        
+        <dialog id="info10" >
+            <div class="card">
+                <input type="radio" name="photos10" id="p101" checked>
+                <input type="radio" name="photos10" id="p102">
+                <input type="radio" name="photos10" id="p103">
+                <input type="radio" name="photos10" id="p104">
+                <input type="radio" name="photos10" id="p105">
+              
+                <div class="photos">
+                    <div class="slide slide110">
+                        <img src="10.1.jpg"  alt="фото 1" >
+                        <span class="counter">1/6</span>
+                        <label class="navleft" for="p105"></label>
+                        <label class="navright" for="p102"></label>
+                    </div>
+                    <div class="slide slide210">
+                        <img src="10.2.jpg"  alt="фото 2 ">
+                        <span class="counter">2/6</span>
+                        <label class="navleft" for="p101"></label>
+                        <label class="navright" for="p103"></label>
+                    </div>
+                    <div class="slide slide310">
+                        <img src="10.3.jpg"  alt="Фото 3">
+                        <span class="counter">3/6</span>
+                        <label class="navleft" for="p102">></label>
+                        <label class="navright" for="p104"><</label>
+                    </div>
+                    <div class="slide slide410">
+                        <img src="10.4.jpg"  alt="Фото 4">
+                        <span class="counter">4/6</span>
+                        <label class="navleft" for="p103"><</label>
+                        <label class="navright" for="p105">></label>
+                    </div>
+                    <div class="slide slide510">
+                        <img src="10.5.jpg"  alt="Фото 5">
+                        <span class="counter">5/6</span>
+                        <label class="navleft" for="p104"><</label>
+                        <label class="navright" for="p101">></label>
+                    </div>
+    
+                <div class="dots">
+                    <label for="p101"></label>
+                    <label for="p102"></label>
+                    <label for="p103"></label>
+                    <label for="p104"></label>
+                    <label for="p105"></label>
+                   
+                </div>
+
+            </div>
+
+            <p>Кольцо на прочной, регулируемой по размеру основе, с добавлением цепей и жемчуга "Майорка".</p>
+            <p>Премиальная фурнитура из латуни с родиевым покрытием, обеспечивающим долговечность и износостойкость.</p>
+            <p>Красиво упакуем и бережно доставим 🤍  </p>
+                <button id="close10" style="background-color: #601717; color: #b8cfe7; font-family: 'Times New Roman', Times, serif;" >Закрыть</button>
+        </dialog>
+
+         <dialog id="info11" >
+            <div class="card">
+                <input type="radio" name="photos11" id="p111" checked>
+                <input type="radio" name="photos11" id="p112">
+                <input type="radio" name="photos11" id="p113">
+                <input type="radio" name="photos11" id="p114">
+                <input type="radio" name="photos11" id="p115">
+                <input type="radio" name="photos11" id="p116">
+              
+                <div class="photos">
+                    <div class="slide slide111">
+                        <img src="11.1.jpg"  alt="фото 1" >
+                        <span class="counter">1/6</span>
+                        <label class="navleft" for="p116"></label>
+                        <label class="navright" for="p112"></label>
+                    </div>
+                    <div class="slide slide211">
+                        <img src="11.2.jpg"  alt="фото 2 ">
+                        <span class="counter">2/6</span>
+                        <label class="navleft" for="p111"></label>
+                        <label class="navright" for="p113"></label>
+                    </div>
+                    <div class="slide slide311">
+                        <img src="11.3.jpg"  alt="Фото 3">
+                        <span class="counter">3/6</span>
+                        <label class="navleft" for="p112">></label>
+                        <label class="navright" for="p114"><</label>
+                    </div>
+                    <div class="slide slide411">
+                        <img src="11.4.jpg"  alt="Фото 4">
+                        <span class="counter">4/6</span>
+                        <label class="navleft" for="p113"><</label>
+                        <label class="navright" for="p115">></label>
+                    </div>
+                    <div class="slide slide511">
+                        <img src="11.5.jpg"  alt="Фото 5">
+                        <span class="counter">5/6</span>
+                        <label class="navleft" for="p114"><</label>
+                        <label class="navright" for="p116">></label>
+                    </div>
+                    <div class="slide slide611">
+                        <img src="11.6.jpg"  alt="Фото 6">
+                        <span class="counter">6/6</span>
+                        <label class="navleft" for="p115"><</label>
+                        <label class="navright" for="p111">></label>
+                    </div>
+                <div class="dots">
+                    <label for="p111"></label>
+                    <label for="p112"></label>
+                    <label for="p113"></label>
+                    <label for="p114"></label>
+                    <label for="p115"></label>
+                    <label for="p116"></label>
+                   
+                </div>
+
+            </div>
+
+            <p>Браслет из гранёного натурального аметиста, безумно красиво переливается 😍   Выполнен на ювелирном тросике,
+                 благодаря чему держит форму и не порвётся, застежка карабин. Размер регулируется
+                  (браслет 17см + удлинительная цепочка 7см).</p>
+            <p>Премиальная фурнитура из латуни с родиевым покрытием, обеспечивающим долговечность и износостойкость.</p>
+            <p>Красиво упакуем и бережно доставим 🤍  </p>  
+              <button id="close11" style="background-color: #601717; color: #b8cfe7; font-family: 'Times New Roman', Times, serif;" >Закрыть</button>
+        </dialog>
+
+       <script>
+            for (let i = 1; i <= 18; i++) {
+            const dialog = document.getElementById('info' + i);
+            const trigger = document.getElementById('pod' + i);
+            const close = document.getElementById('close' + i);
+
+            trigger.addEventListener('click', () => {
+                // сбрасываем на первый слайд
+                dialog.querySelectorAll('input[type="radio"]').forEach((r, i) => {
+                    r.checked = i === 0;
+                });
+                dialog.showModal();
+            });
+            trigger.addEventListener('click', () => dialog.showModal());
+
+            if (close) close.addEventListener('click', () => dialog.close());
+
+            dialog.addEventListener('click', (event) => {
+                if (event.target === dialog) dialog.close();
+                });
+            }
+        </script>
+       
+        <script>
+            const buttons = document.querySelectorAll('.filter-b');
+            const cards = document.querySelectorAll('.product_card');
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                // Убираем активный класс у всех кнопок
+                buttons.forEach(b => b.classList.remove('active'));
+                // Добавляем активный класс нажатой кнопке
+                btn.classList.add('active');
+
+                const filterValue = btn.getAttribute('data-filter');
+
+                cards.forEach(card => {
+                    if (filterValue === 'all' || card.dataset.category === filterValue) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+            });
+        });
+    </script>
+    
+</body>
+</html>
